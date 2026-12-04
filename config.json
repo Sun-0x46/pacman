@@ -1,0 +1,7 @@
+{
+    "screen_width": 800,
+    "screen_height": 600,
+    "fps": 60,
+    "level_max_time": 90,
+    "seed": 42
+}
