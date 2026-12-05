@@ -1,0 +1,15 @@
+game flow:
+
+1- main menu
+2- start game
+3- win/lose screen
+4- high score screen
+5- return to main menu
+
+
+
+
+
+
+
+

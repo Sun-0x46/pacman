@@ -1,0 +1,8 @@
+something wrong with setting venv using this command:
+    python -m venv .venv
+
+--> but works when i run this command instaed:
+    /usr/bin/python3 -m virtualenv .venv
+
+
+==> find out why!!

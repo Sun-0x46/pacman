@@ -1,10 +1,19 @@
-.PHONY: run test clean
+.PHONY: install run test clean
+
+PYTHON := python3
+PIP := $(PYTHON) -m pip
+
+install:
+	@echo "installing requirements"
+	$(PIP) install -r requirements.txt
 
 run:
-	python3 pac-man.py
+	$(PYTHON) pac-man.py
 
 test:
-	python3 -m pytest tests/
+	$(PYTHON) -m pytest
 
+
+#/usr/bin/python3 -m virtualenv .venv
 clean:
-	rm -rf __pycache__ .pytest_cache
+	find . -type d -name "__pycache__" -exec rm -r {} +
