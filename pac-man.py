@@ -15,7 +15,7 @@ def main():
     parse = Parser(args.config_file)
     config = parse.parse()
     
-    game = Game()
+    game = Game(config)
     game.run()
 
 

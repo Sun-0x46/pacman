@@ -1,8 +1,7 @@
 from os import environ
 from typing import Any
 
-from mazegen import MazeGenerator, generator
-from mazegenerator import mazegenerator
+from mazegenerator import MazeGenerator
 
 environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 
@@ -16,14 +15,14 @@ class Game:
         self.maze_width = level["width"]
         self.maze_height= level["height"]
 
-        self.title_size = 32
+        self.title_size = 40
         self.window_width = self.maze_width * self.title_size
         self.window_height= self.maze_height * self.title_size
 
         pygame.init()
 
         self.screen = pygame.display.set_mode(
-                (self.maze_width, self.window_height)
+                (self.window_width, self.window_height)
         )
         pygame.display.set_caption("PacMan")
         self.clock = pygame.time.Clock()
@@ -139,37 +138,4 @@ class Game:
             self.clock.tick(60)
         
         pygame.quit()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

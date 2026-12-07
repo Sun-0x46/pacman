@@ -68,36 +68,3 @@ logger adds a severity level
         4- erorr
         5- critical
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
