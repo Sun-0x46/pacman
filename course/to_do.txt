@@ -4,7 +4,7 @@ subject:
     3- create a castum exception class, and see how to call from every file
     4- wheel package: pip, show, install, site-packages/__init__
 
-
+    5- understand the code... test + ammend the visuals
 
 ----------
 1:

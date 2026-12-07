@@ -16,7 +16,7 @@ def main():
     config = parse.parse()
     
     game = Game()
-    #game.run()
+    game.run()
 
 
 

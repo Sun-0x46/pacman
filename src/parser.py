@@ -66,7 +66,7 @@ class Parser:
         for key in (
                 "lives",
                 "pacgum",
-                "points_per_pacgum".
+                "points_per_pacgum",
                 "points_per_ghost",
                 "points_per_super_pacgum",
                 "level_max_time"
