@@ -1,5 +1,8 @@
 subject:
     1- On missing or invalid values, clamp to safe defaults, log a clear message, and continue.
+    2- manipulate relative and absolute path using the Path object
+    3- create a castum exception class, and see how to call from every file
+    4- wheel package: pip, show, install, site-packages/__init__
 
 
 

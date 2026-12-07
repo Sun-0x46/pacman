@@ -9,4 +9,28 @@ you are working with strings as paths
 path:
 represnes the path as object instead of a string
 
+--> Path is a lot easier and much more organized for hadnling file paths
+
+--------------
+
+when to use Path vs os:
+
+path:
+lets print the current workign dir:
+file = Path.cwd()
+f1, f2, d1, d2
+
+we can iterator over the cwd:
+for f in Path.iterdir():
+    print(f)
+
+    --> f1, f2, d1, d2
+
+
+--------------
+
+
+learn more about absulote and relative path when it comes to Path object
+learn how to manipulate both paths using Path object
+
 
