@@ -1,11 +1,29 @@
-game flow:
+subject:
+    1- On missing or invalid values, clamp to safe defaults, log a clear message, and continue.
 
-1- main menu
-2- start game
-3- win/lose screen
-4- high score screen
-5- return to main menu
 
+
+----------
+1:
+    not eveeything is an erorr!
+    if theres a missing value in the config file, dont stop the whole program with raising an exception
+    we only need to print a log mesasge to indicate that theres a missing value in the config file 
+    hence, based on this information, better not to handle everything with a try/exception
+    we can use a better alternative that logger
+
+    --> logger is the key: provides information log messsages based on the sevirity of the crash
+
+
+the correct approach for this project:
+    a- if theres a missing value that has a backup == just print a warning message with logger
+    b- if theres an error taht cannot be recovered == raise a error and stop the program with sys.exit(1)
+
+
+parsing_config:
+    for config file, we need to raise an error at all
+    we are required to create defautl value for everything, and fall back to in case we have a missing value in our config file
+    for this reason, just print a warning message with logger.warning(message)
+    then fall back to the default_value that we have!
 
 
 

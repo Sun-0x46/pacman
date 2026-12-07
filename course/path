@@ -1,0 +1,12 @@
+os vs path
+
+path is the modern way of handling file paths
+--------------
+
+os: 
+you are working with strings as paths
+
+path:
+represnes the path as object instead of a string
+
+

@@ -1,0 +1,103 @@
+python trace back:
+
+trace back is python's report of the active call stack when an uncaught exception occurs
+
+call stack:
+    stack frames of every function
+    each function and method creates a stacl frame in the stack
+    a trace back is python showing the exact chain of function and methods call down to the line where the problem occurs
+
+does a class create  a stack frame?
+    NO!
+
+    --> what happens when we call a class: parse = Prase()?
+    calling a class invokes: type.__call__() (and your class __new__ and __init__ methods)
+    each of these methods create their own stack frames
+    ==> call, new, and init run only once when we ivoke the class, their stack frame disappears immediately once we create the methods
+
+
+how does traceback work?
+    traceback in python traces back to the exception that wasnt not caught 
+    and prints the current running stack frames from main all the way down to the fnc/methods of where the error occured
+
+
+without try/exception:
+    python prints the whole traceback
+
+with try/exception:
+    Python catches the crash so it doesnt crash with uncaught trace back
+    by default nothing prints automatically, unless i provided a message in the exception part!
+
+=========================================
+
+PYTHON TRACEBACK & CALL STACK
+
+Traceback:
+  Python's report of the active call stack when an uncaught exception occurs
+  Shows the chain of function/method calls down to the failing line + exception details
+  Prints oldest call first, failing call last (bottom-up reading)
+
+Call stack:
+  Active list of stack frames for functions and methods currently running
+  Each function or method call creates a frame and pops it off when it returns
+
+Does a class create a stack frame?
+  NO — defining a class or holding an instance is not a stack frame
+
+  When instantiating a class (e.g., parser = Parser()):
+    1. type.__call__() runs -> creates frame, then pops when done
+    2. __new__() creates the instance -> creates frame, then pops when done
+    3. __init__() initializes attributes -> creates frame, then pops when done
+  All three run once per instantiation (unless custom code calls them again)
+
+  --> AI confirmed! 
+
+=========================================
+
+logger:
+
+
+usually when we run try/exception, we follow with a message of print()
+but we there are other alternative!
+
+logger adds a severity level
+    there are 5 levels of logging:
+        1- debug
+        2- info
+        3- warning
+        4- erorr
+        5- critical
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
