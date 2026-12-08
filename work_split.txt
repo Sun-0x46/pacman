@@ -1,0 +1,41 @@
+ABDAZIZ MEL7A — Algorithms & Game Logic
+Algorithm-focused
+
+Responsible for the game's movement, decision-making, and core gameplay mechanics.
+
+Tasks
+
+- Implement the ghost AI: chasing the player, running away when edible, and choosing valid paths.               [not yet...]
+- Implement the pathfinding algorithm, such as BFS, to help ghosts navigate the maze.                           [not yet...]
+- Integrate the external A-Maze-ing maze generator and convert its output into a format usable by the game.     [not yet...]
+- Implement player movement and wall collision detection.                                                       [not yet...]
+- Implement ghost movement, collision with the player, and ghost respawning.                                    [not yet...]
+- Implement pacgum and super-pacgum collection, including score changes and the edible-ghost timer.             [not yet...]
+- Implement level completion detection and the logic for moving to the next level.                              [not yet...]
+
+
+Deliverables: A working game-logic module that can move the player and ghosts, handle collisions, and determine when a level is completed.
+
+
+========================================================
+
+
+HAMZA PAPRIKA — Game Structure & Interface
+Architecture-focused
+
+Responsible for the application structure, graphical interface, and supporting systems.
+
+Tasks
+
+- Set up the project architecture using object-oriented programming.                                            [on it...]
+- Implement the main game loop and graphical window.                                                            [working on it...]
+- Create the main menu, game screen, pause menu, game-over screen, and victory screen.                          [not yet...]
+- Implement the HUD displaying score, lives, level, and remaining time.                                         [not yet...]
+- Implement configuration file loading, including JSON comments, validation, and safe defaults.                 [done, needs testing]
+- Implement the persistent highscore system, including loading, saving, player names, and the top 10 scores.    [not yet...]
+- Implement the cheat mode, including invincibility, level skip, and ghost freeze.                              [not yet...]
+- Handle the game progression and connect the different screens.                                                [not yet...]
+- Prepare the Makefile, README, packaging, and deployment.                                                      [not yet...]
+
+
+Deliverables: A complete application structure with a graphical interface, configuration, highscore system, and a runnable game. []
