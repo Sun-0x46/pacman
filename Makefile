@@ -3,12 +3,12 @@
 PYTHON := python3
 PIP := $(PYTHON) -m pip
 
+run:
+	$(PYTHON) pac-man.py config.json
+
 install:
 	@echo "installing requirements"
 	$(PIP) install -r requirements.txt
-
-run:
-	$(PYTHON) pac-man.py
 
 test:
 	$(PYTHON) -m pytest
