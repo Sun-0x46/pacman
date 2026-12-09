@@ -71,6 +71,14 @@ class Game:
         self.maze = generator.maze
         self.set_character_positions()
 
+
+
+
+
+
+
+
+
     def draw_menu(self) -> None:
         self.screen.fill((0, 0, 0))
 
@@ -111,6 +119,11 @@ class Game:
                 )
             ),
         )
+
+
+
+
+
 
     def draw_maze(self) -> None:
         self.screen.fill((0, 0, 0))
@@ -163,6 +176,17 @@ class Game:
                         (left, bottom),
                         2,
                     )
+
+
+
+
+
+
+
+
+
+
+
 
     def update_pacman_animation(self, dt: int) -> None:
         self.pacman_animation_timer += dt
