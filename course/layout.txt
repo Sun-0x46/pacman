@@ -1,0 +1,15 @@
+files to make the code more readable and managable
+
+- window
+- movement
+- mazegenertor
+
+
+
+
+
+
+
+
+
+

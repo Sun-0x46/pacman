@@ -14,30 +14,21 @@ class Game:
         level = config["levels"][0]
         self.maze_width = level["width"]
         self.maze_height = level["height"]
-
-        # Pixel size of each maze cell
         self.tile_size = 40
-
-        # Add one pixel for the final right and bottom boundary
         self.window_width = self.maze_width * self.tile_size + 1
         self.window_height = self.maze_height * self.tile_size + 1
-
         pygame.init()
-
         self.screen = pygame.display.set_mode(
             (self.window_width, self.window_height)
         )
         pygame.display.set_caption("PacMan")
-
         self.clock = pygame.time.Clock()
         self.font = pygame.font.Font(None, 48)
-
         self.state = "MAIN_MENU"
         self.maze = None  # No maze exists until the player starts
 
         # Pac-Man position and animation
         self.pacman_pos = (self.maze_width // 2, self.maze_height // 2)
-
         sprite_size = int(self.tile_size * 0.8)
         self.pacman_frames = [
             pygame.transform.scale(
@@ -55,7 +46,6 @@ class Game:
 
         # Ghost images
         ghost_size = int(self.tile_size * 0.8)
-
         ghost_files = [
             "blueghost.png",
             "orangeghost.png",
@@ -63,7 +53,6 @@ class Game:
             "cyanghost.png",
             "redghost.png",
         ]
-
         self.ghost_images = {
             name.removesuffix(".png"): pygame.transform.scale(
                 pygame.image.load(
@@ -330,6 +319,15 @@ class Game:
 
         self.pacman_pos = (next_x, next_y)
 
+
+
+
+
+
+
+
+
+
     def handle_events(self) -> bool:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -362,6 +360,18 @@ class Game:
 
         return True
 
+
+
+
+
+
+
+
+
+
+
+
+
     def run(self) -> None:
         running = True
 
@@ -381,3 +391,18 @@ class Game:
             pygame.display.flip()
 
         pygame.quit()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
