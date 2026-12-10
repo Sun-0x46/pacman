@@ -4,13 +4,10 @@ from typing import Any
 environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 
 import pygame
-from mazegenerator import MazeGenerator
-
+from src.maze_generator import Maze
 
 class Game:
     def __init__(self, config: dict[str, Any]) -> None:
-        self.config = config
-
         level = config["levels"][0]
         self.maze_width = level["width"]
         self.maze_height = level["height"]
@@ -63,18 +60,8 @@ class Game:
             for name in ghost_files
         }
 
-    def generate_maze(self) -> None:
-        generator = MazeGenerator(
-            size=(self.maze_width, self.maze_height),
-            seed=self.config["seed"],
-        )
-        self.maze = generator.maze
-        self.set_character_positions()
 
-
-
-
-
+        self.maze = Maze(config)
 
 
 
@@ -122,72 +109,7 @@ class Game:
 
 
 
-
-
-
-    def draw_maze(self) -> None:
-        self.screen.fill((0, 0, 0))
-
-        if self.maze is None:
-            return
-
-        wall_color = (40, 100, 255)
-
-        for y, row in enumerate(self.maze):
-            for x, cell in enumerate(row):
-                left = x * self.tile_size
-                top = y * self.tile_size
-                right = left + self.tile_size
-                bottom = top + self.tile_size
-
-                # Wall bits: 1 = north, 2 = east, 4 = south, 8 = west
-                if cell & 1:
-                    pygame.draw.line(
-                        self.screen,
-                        wall_color,
-                        (left, top),
-                        (right, top),
-                        2,
-                    )
-
-                if cell & 2:
-                    pygame.draw.line(
-                        self.screen,
-                        wall_color,
-                        (right, top),
-                        (right, bottom),
-                        2,
-                    )
-
-                if cell & 4:
-                    pygame.draw.line(
-                        self.screen,
-                        wall_color,
-                        (left, bottom),
-                        (right, bottom),
-                        2,
-                    )
-
-                if cell & 8:
-                    pygame.draw.line(
-                        self.screen,
-                        wall_color,
-                        (left, top),
-                        (left, bottom),
-                        2,
-                    )
-
-
-
-
-
-
-
-
-
-
-
-
+    #pacman_player
     def update_pacman_animation(self, dt: int) -> None:
         self.pacman_animation_timer += dt
 
@@ -197,43 +119,57 @@ class Game:
                 self.pacman_frame_index + 1
             ) % len(self.pacman_frames)
 
-    def draw_pacman(self) -> None:
+
+
+    #pacman_player
+    def move_pacman(self, dx: int, dy: int) -> None:
+        if self.maze is None:
+            return
+
         x, y = self.pacman_pos
+        next_x = x + dx
+        next_y = y + dy
 
-        image = self.pacman_frames[self.pacman_frame_index]
-        rect = image.get_rect(
-            center=(
-                x * self.tile_size + self.tile_size // 2,
-                y * self.tile_size + self.tile_size // 2,
-            )
-        )
+        # Keep Pac-Man inside the maze
+        if not (
+            0 <= next_x < self.maze_width
+            and 0 <= next_y < self.maze_height
+        ):
+            return
 
-        self.screen.blit(image, rect)
-
-    def get_logo_cells(self) -> set[tuple[int, int]]:
-        logo = [
-            "10010 11111",
-            "10010 00001",
-            "10010 00001",
-            "11111 11111",
-            "00010 10000",
-            "00010 10000",
-            "00010 11111",
-        ]
-
-        logo_width = len(logo[0])
-        logo_height = len(logo)
-
-        start_x = (self.maze_width - logo_width) // 2
-        start_y = (self.maze_height - logo_height) // 2
-
-        return {
-            (start_x + x, start_y + y)
-            for y, row in enumerate(logo)
-            for x, pixel in enumerate(row)
-            if pixel == "1"
+        # Wall bits for the direction of movement
+        wall_bits = {
+            (0, -1): 1,  # north
+            (1, 0): 2,   # east
+            (0, 1): 4,   # south
+            (-1, 0): 8,  # west
         }
 
+        # Opposite wall bits in the destination cell
+        opposite_bits = {
+            (0, -1): 4,  # south
+            (1, 0): 8,   # west
+            (0, 1): 1,   # north
+            (-1, 0): 2,  # east
+        }
+
+        current_cell = self.maze[y][x]
+        next_cell = self.maze[next_y][next_x]
+
+        # Block movement if either side has a wall
+        if current_cell & wall_bits[(dx, dy)]:
+            return
+
+        if next_cell & opposite_bits[(dx, dy)]:
+            return
+
+        self.pacman_pos = (next_x, next_y)
+
+
+
+
+    # ghosts_pacman_player
+    # set the position of players: pacman and ghosts 
     def set_character_positions(self) -> None:
         logo_cells = self.get_logo_cells()
 
@@ -287,6 +223,36 @@ class Game:
             for position, ghost_type in zip(corner_positions, ghost_types)
         ]
 
+
+    #pacman_player
+    def update_pacman_animation(self, dt: int) -> None:
+        self.pacman_animation_timer += dt
+
+        if self.pacman_animation_timer >= self.pacman_frame_delay:
+            self.pacman_animation_timer = 0
+            self.pacman_frame_index = (
+                self.pacman_frame_index + 1
+            ) % len(self.pacman_frames)
+
+
+
+    #pacman_player
+    def draw_pacman(self) -> None:
+        x, y = self.pacman_pos
+
+        image = self.pacman_frames[self.pacman_frame_index]
+        rect = image.get_rect(
+            center=(
+                x * self.tile_size + self.tile_size // 2,
+                y * self.tile_size + self.tile_size // 2,
+            )
+        )
+
+        self.screen.blit(image, rect)
+
+
+
+    #ghosts_player
     def draw_ghosts(self) -> None:
         for ghost in self.ghosts:
             x, y = ghost["pos"]
@@ -300,58 +266,10 @@ class Game:
 
             self.screen.blit(ghost["image"], rect)
 
-    def move_pacman(self, dx: int, dy: int) -> None:
-        if self.maze is None:
-            return
-
-        x, y = self.pacman_pos
-        next_x = x + dx
-        next_y = y + dy
-
-        # Keep Pac-Man inside the maze
-        if not (
-            0 <= next_x < self.maze_width
-            and 0 <= next_y < self.maze_height
-        ):
-            return
-
-        # Wall bits for the direction of movement
-        wall_bits = {
-            (0, -1): 1,  # north
-            (1, 0): 2,   # east
-            (0, 1): 4,   # south
-            (-1, 0): 8,  # west
-        }
-
-        # Opposite wall bits in the destination cell
-        opposite_bits = {
-            (0, -1): 4,  # south
-            (1, 0): 8,   # west
-            (0, 1): 1,   # north
-            (-1, 0): 2,  # east
-        }
-
-        current_cell = self.maze[y][x]
-        next_cell = self.maze[next_y][next_x]
-
-        # Block movement if either side has a wall
-        if current_cell & wall_bits[(dx, dy)]:
-            return
-
-        if next_cell & opposite_bits[(dx, dy)]:
-            return
-
-        self.pacman_pos = (next_x, next_y)
 
 
 
-
-
-
-
-
-
-
+    #===========================================================#
     def handle_events(self) -> bool:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -386,19 +304,9 @@ class Game:
 
 
 
-
-
-
-
-
-
-
-
-
-
     def run(self) -> None:
         running = True
-
+        
         while running:
             running = self.handle_events()
 
@@ -408,22 +316,15 @@ class Game:
             elif self.state == "RUNNING":
                 dt = self.clock.tick(60)
                 self.update_pacman_animation(dt)
-                self.draw_maze()
+                
+                self.maze.draw_maze(self.screen)
+
                 self.draw_pacman()
                 self.draw_ghosts()
 
             pygame.display.flip()
 
         pygame.quit()
-
-
-
-
-
-
-
-
-
 
 
 

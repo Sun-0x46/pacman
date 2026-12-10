@@ -4,11 +4,10 @@ from mazegenerator import MazeGenerator
 from typing import Any
 
 
-class maze:
+class Maze:
     def __init__(
             self, 
             config: dict[str, Any],
-            screen: tuple[int, int, int]
     ) -> None:
         level = config["levels"][0]
 
@@ -17,27 +16,20 @@ class maze:
         self.seed = config["seed"]
 
         self.tile_size = 40
-        self.screen = screen 
+        self.maze = None
 
 
     def generate_maze(self) -> None:
         generator = MazeGenerator(
             size=(self.maze_height, self.maze_height),
             seed=self.seed,
-                )
+        )
 
         self.maze = generator.maze
-        self.set_character_positions()
 
 
-
-
-
-    #args that it takes: 
-    #   self.screen
-    #   self.maze
-    def draw_maze(self) -> None:
-        self.screen.fill((0, 0, 0))
+    def draw_maze(self, screen: Any) -> None:
+        screen.fill((0, 0, 0))
 
         if self.maze is None:
             return
@@ -54,7 +46,7 @@ class maze:
                 # Wall bits: 1 = north, 2 = east, 4 = south, 8 = west
                 if cell & 1:
                     pygame.draw.line(
-                        self.screen,
+                        screen,
                         wall_color,
                         (left, top),
                         (right, top),
@@ -63,7 +55,7 @@ class maze:
 
                 if cell & 2:
                     pygame.draw.line(
-                        self.screen,
+                        screen,
                         wall_color,
                         (right, top),
                         (right, bottom),
@@ -72,7 +64,7 @@ class maze:
 
                 if cell & 4:
                     pygame.draw.line(
-                        self.screen,
+                        screen,
                         wall_color,
                         (left, bottom),
                         (right, bottom),
@@ -81,7 +73,7 @@ class maze:
 
                 if cell & 8:
                     pygame.draw.line(
-                        self.screen,
+                        screen,
                         wall_color,
                         (left, top),
                         (left, bottom),
@@ -172,6 +164,48 @@ class maze:
             for position, ghost_type in zip(corner_positions, ghost_types)
         ]
 
+
+    #pacman_player
+    def update_pacman_animation(self, dt: int) -> None:
+        self.pacman_animation_timer += dt
+
+        if self.pacman_animation_timer >= self.pacman_frame_delay:
+            self.pacman_animation_timer = 0
+            self.pacman_frame_index = (
+                self.pacman_frame_index + 1
+            ) % len(self.pacman_frames)
+
+
+
+    #pacman_player
+    def draw_pacman(self) -> None:
+        x, y = self.pacman_pos
+
+        image = self.pacman_frames[self.pacman_frame_index]
+        rect = image.get_rect(
+            center=(
+                x * self.tile_size + self.tile_size // 2,
+                y * self.tile_size + self.tile_size // 2,
+            )
+        )
+
+        self.screen.blit(image, rect)
+
+
+
+    #ghosts_player
+    def draw_ghosts(self) -> None:
+        for ghost in self.ghosts:
+            x, y = ghost["pos"]
+
+            rect = ghost["image"].get_rect(
+                center=(
+                    x * self.tile_size + self.tile_size // 2,
+                    y * self.tile_size + self.tile_size // 2,
+                )
+            )
+
+            self.screen.blit(ghost["image"], rect)
 
 
 
