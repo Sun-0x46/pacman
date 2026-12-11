@@ -1,13 +1,29 @@
-
 import pygame
 
 from src.maze_gen import Maze
+
+# Wall bits used by the maze generator:
+# 1 = north, 2 = east, 4 = south, 8 = west
+WALL_BITS = {
+    (0, -1): 1,
+    (1, 0): 2,
+    (0, 1): 4,
+    (-1, 0): 8,
+}
+
+OPPOSITE_BITS = {
+    (0, -1): 4,
+    (1, 0): 8,
+    (0, 1): 1,
+    (-1, 0): 2,
+}
 
 
 class Pacman:
     def __init__(self, maze: Maze) -> None:
         self.maze = maze
 
+        # Last cell Pac-Man has fully reached.
         self.pos: tuple[int, int] | None = None
 
         sprite_size = int(self.maze.tile_size * 0.8)
@@ -26,14 +42,25 @@ class Pacman:
         self.animation_timer = 0
         self.frame_delay = 100
 
-        # Direction Pac-Man is facing.
-        # The original sprite faces right.
-        self.direction = (1, 0)
+        # Direction Pac-Man is facing (the sprite faces right).
+        self.direction: tuple[int, int] = (1, 0)
 
-        # Continuous movement settings (milliseconds).
-        self.move_timer = 0
-        self.move_interval = 150
+        # Direction requested by the player. It is kept (buffered) until
+        # Pac-Man can actually turn that way, like in the original game.
+        self.queued: tuple[int, int] | None = None
 
+        # While travelling between two cells:
+        #   target   = cell being walked to
+        #   progress = 0.0 .. 1.0 of the way there
+        self.target: tuple[int, int] | None = None
+        self.progress = 0.0
+
+        # Movement speed in cells per second.
+        self.speed = 6.0
+
+    # ------------------------------------------------------------------ #
+    # Setup
+    # ------------------------------------------------------------------ #
     def set_position(self) -> None:
         logo_cells = self.maze.get_logo_cells()
 
@@ -65,9 +92,110 @@ class Pacman:
             )
 
         self.direction = (1, 0)
-        self.move_timer = 0
+        self.queued = None
+        self.target = None
+        self.progress = 0.0
+
+    # ------------------------------------------------------------------ #
+    # Helpers
+    # ------------------------------------------------------------------ #
+    @property
+    def cell(self) -> tuple[int, int] | None:
+        """Cell Pac-Man is closest to (used for eating Pac-Gums)."""
+        if self.target is not None and self.progress >= 0.5:
+            return self.target
+        return self.pos
+
+    @property
+    def is_moving(self) -> bool:
+        return self.target is not None
+
+    def can_move(
+        self,
+        cell: tuple[int, int],
+        direction: tuple[int, int],
+    ) -> bool:
+        """True if there is no wall between `cell` and its neighbour."""
+        if self.maze.maze is None or direction not in WALL_BITS:
+            return False
+
+        x, y = cell
+        dx, dy = direction
+        next_x = x + dx
+        next_y = y + dy
+
+        if not (
+            0 <= next_x < self.maze.maze_width
+            and 0 <= next_y < self.maze.maze_height
+        ):
+            return False
+
+        if self.maze.maze[y][x] & WALL_BITS[direction]:
+            return False
+
+        if self.maze.maze[next_y][next_x] & OPPOSITE_BITS[direction]:
+            return False
+
+        return True
+
+    # ------------------------------------------------------------------ #
+    # Input / movement
+    # ------------------------------------------------------------------ #
+    def set_direction(self, direction: tuple[int, int]) -> None:
+        """Remember the direction the player wants to go."""
+        if direction in WALL_BITS:
+            self.queued = direction
+
+    def update_movement(self, dt: int) -> None:
+        if self.pos is None or self.maze.maze is None:
+            return
+
+        # Reversing is allowed at any time, even between two cells.
+        if (
+            self.target is not None
+            and self.queued == (-self.direction[0], -self.direction[1])
+        ):
+            self.pos, self.target = self.target, self.pos
+            self.progress = 1.0 - self.progress
+            self.direction = self.queued
+            self.queued = None
+
+        remaining = self.speed * dt / 1000.0  # cells to travel this frame
+
+        while remaining > 0:
+            if self.target is None:
+                # Standing exactly on a cell: decide where to go next.
+                if self.queued is not None:
+                    if self.can_move(self.pos, self.queued):
+                        self.direction = self.queued
+                        self.queued = None
+                    elif self.queued == self.direction:
+                        self.queued = None
+
+                if not self.can_move(self.pos, self.direction):
+                    # Blocked: wait here (a buffered turn may still fire).
+                    return
+
+                dx, dy = self.direction
+                self.target = (self.pos[0] + dx, self.pos[1] + dy)
+                self.progress = 0.0
+
+            step = min(remaining, 1.0 - self.progress)
+            self.progress += step
+            remaining -= step
+
+            if self.progress >= 1.0 - 1e-9:
+                self.pos = self.target
+                self.target = None
+                self.progress = 0.0
 
     def update_animation(self, dt: int) -> None:
+        if not self.is_moving:
+            # Mouth half open while standing still.
+            self.frame_index = 1
+            self.animation_timer = 0
+            return
+
         self.animation_timer += dt
 
         while self.animation_timer >= self.frame_delay:
@@ -77,11 +205,21 @@ class Pacman:
                 self.frame_index + 1
             ) % len(self.frames)
 
+    # ------------------------------------------------------------------ #
+    # Drawing
+    # ------------------------------------------------------------------ #
     def draw(self, screen: pygame.Surface) -> None:
         if self.pos is None:
             return
 
+        tile = self.maze.tile_size
+
         x, y = self.pos
+
+        if self.target is not None:
+            tx, ty = self.target
+            x += (tx - x) * self.progress
+            y += (ty - y) * self.progress
 
         image = self.frames[self.frame_index]
 
@@ -98,80 +236,9 @@ class Pacman:
 
         rect = image.get_rect(
             center=(
-                x * self.maze.tile_size + self.maze.tile_size // 2,
-                y * self.maze.tile_size + self.maze.tile_size // 2,
+                round((x + 0.5) * tile),
+                round((y + 0.5) * tile),
             )
         )
 
         screen.blit(image, rect)
-
-
-    def update_movement(
-        self,
-        dx: int,
-        dy: int,
-        dt: int,
-    ) -> None:
-        if dx == 0 and dy == 0:
-            self.move_timer = 0
-            return
-    
-        self.move_timer += dt
-    
-        if self.move_timer >= self.move_interval:
-            self.move(dx, dy)
-            self.move_timer -= self.move_interval
-
-
-
-    def move(self, dx: int, dy: int) -> None:
-        if self.maze.maze is None or self.pos is None:
-            return
-
-        if (dx, dy) not in {
-            (0, -1),
-            (1, 0),
-            (0, 1),
-            (-1, 0),
-        }:
-            return
-
-        # Face the requested direction, even if blocked.
-        self.direction = (dx, dy)
-
-        x, y = self.pos
-
-        next_x = x + dx
-        next_y = y + dy
-
-        if not (
-            0 <= next_x < self.maze.maze_width
-            and 0 <= next_y < self.maze.maze_height
-        ):
-            return
-
-        wall_bits = {
-            (0, -1): 1,
-            (1, 0): 2,
-            (0, 1): 4,
-            (-1, 0): 8,
-        }
-
-        opposite_bits = {
-            (0, -1): 4,
-            (1, 0): 8,
-            (0, 1): 1,
-            (-1, 0): 2,
-        }
-
-        current_cell = self.maze.maze[y][x]
-        next_cell = self.maze.maze[next_y][next_x]
-
-        if current_cell & wall_bits[(dx, dy)]:
-            return
-
-        if next_cell & opposite_bits[(dx, dy)]:
-            return
-
-        self.pos = (next_x, next_y)
-
