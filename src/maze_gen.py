@@ -1,8 +1,16 @@
-
 from typing import Any
 
 import pygame
 from mazegenerator import MazeGenerator
+
+# (dx, dy, wall bit on this cell, wall bit on the neighbour facing back)
+# Wall bits: 1 = north, 2 = east, 4 = south, 8 = west
+NEIGHBOURS = (
+    (0, -1, 1, 4),
+    (1, 0, 2, 8),
+    (0, 1, 4, 1),
+    (-1, 0, 8, 2),
+)
 
 
 class Maze:
@@ -77,26 +85,55 @@ class Maze:
                     )
 
     def get_logo_cells(self) -> set[tuple[int, int]]:
-        logo = [
-            "10010 11111",
-            "10010 00001",
-            "10010 00001",
-            "11111 11111",
-            "00010 10000",
-            "00010 10000",
-            "00010 11111",
-        ]
+        """Cells that make up the 42 logo.
 
-        logo_width = len(logo[0])
-        logo_height = len(logo)
-
-        start_x = (self.maze_width - logo_width) // 2
-        start_y = (self.maze_height - logo_height) // 2
+        The maze generator draws the 42 with fully closed cells (all four
+        walls set), which no cell of the real maze ever has. Reading the
+        logo from the generated maze means it always matches what is drawn,
+        whatever the maze size.
+        """
+        if self.maze is None:
+            return set()
 
         return {
-            (start_x + x, start_y + y)
-            for y, row in enumerate(logo)
-            for x, pixel in enumerate(row)
-            if pixel == "1"
+            (x, y)
+            for y, row in enumerate(self.maze)
+            for x, cell in enumerate(row)
+            if cell & 15 == 15
         }
 
+    def reachable_cells(
+        self,
+        start: tuple[int, int],
+    ) -> set[tuple[int, int]]:
+        """Every cell that can be walked to from `start`."""
+        if self.maze is None:
+            return set()
+
+        seen = {start}
+        stack = [start]
+
+        while stack:
+            x, y = stack.pop()
+            cell = self.maze[y][x]
+
+            for dx, dy, wall, opposite in NEIGHBOURS:
+                nx = x + dx
+                ny = y + dy
+
+                if (nx, ny) in seen:
+                    continue
+
+                if not (
+                    0 <= nx < self.maze_width
+                    and 0 <= ny < self.maze_height
+                ):
+                    continue
+
+                if cell & wall or self.maze[ny][nx] & opposite:
+                    continue
+
+                seen.add((nx, ny))
+                stack.append((nx, ny))
+
+        return seen

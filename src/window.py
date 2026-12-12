@@ -66,7 +66,7 @@ class Game:
         self.pacman.set_position()
         self.ghosts_player.set_positions()
 
-        self.collectibles.generate()
+        self.collectibles.generate(start=self.pacman.pos)
 
         # Pac-Man's starting cell starts empty.
         self.collectibles.collect_at(self.pacman.pos)

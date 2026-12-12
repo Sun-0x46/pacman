@@ -20,11 +20,13 @@ class Collectibles:
 
     def generate(
         self,
-        excluded_positions: set[tuple[int, int]] | None = None,
+        start: tuple[int, int] | None = None,
     ) -> None:
         """Fill every cell with a Pac-Gum, except the 42 logo.
 
-        The four corners get a super Pac-Gum instead of a normal one.
+        If `start` is given, only cells Pac-Man can actually walk to from
+        there get a Pac-Gum. The four corners get a super Pac-Gum instead
+        of a normal one.
         """
         if self.maze.maze is None:
             raise ValueError("Generate the maze before placing Pac-Gums.")
@@ -32,15 +34,17 @@ class Collectibles:
         width = self.maze.maze_width
         height = self.maze.maze_height
 
-        excluded = set(excluded_positions or ())
-        excluded.update(self.maze.get_logo_cells())
+        logo = self.maze.get_logo_cells()
 
         self.pacgums = {
             (x, y)
             for y in range(height)
             for x in range(width)
-            if (x, y) not in excluded
+            if (x, y) not in logo
         }
+
+        if start is not None:
+            self.pacgums &= self.maze.reachable_cells(start)
 
         corners = {
             (0, 0),

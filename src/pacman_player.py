@@ -18,6 +18,9 @@ OPPOSITE_BITS = {
     (-1, 0): 2,
 }
 
+# Movement speed in cells per second. Lower = easier to take turns.
+PACMAN_SPEED = 4.5
+
 
 class Pacman:
     def __init__(self, maze: Maze) -> None:
@@ -46,8 +49,12 @@ class Pacman:
         self.direction: tuple[int, int] = (1, 0)
 
         # Direction requested by the player. It is kept (buffered) until
-        # Pac-Man can actually turn that way, like in the original game.
+        # Pac-Man can actually turn that way, so you can press a turn
+        # slightly before the junction.
         self.queued: tuple[int, int] | None = None
+
+        # Pac-Man stays still until the first key press of a game.
+        self.started = False
 
         # While travelling between two cells:
         #   target   = cell being walked to
@@ -55,8 +62,10 @@ class Pacman:
         self.target: tuple[int, int] | None = None
         self.progress = 0.0
 
-        # Movement speed in cells per second.
-        self.speed = 6.0
+        # True when Pac-Man actually moved during the last update.
+        self.moving = False
+
+        self.speed = PACMAN_SPEED
 
     # ------------------------------------------------------------------ #
     # Setup
@@ -93,8 +102,10 @@ class Pacman:
 
         self.direction = (1, 0)
         self.queued = None
+        self.started = False
         self.target = None
         self.progress = 0.0
+        self.moving = False
 
     # ------------------------------------------------------------------ #
     # Helpers
@@ -105,10 +116,6 @@ class Pacman:
         if self.target is not None and self.progress >= 0.5:
             return self.target
         return self.pos
-
-    @property
-    def is_moving(self) -> bool:
-        return self.target is not None
 
     def can_move(
         self,
@@ -145,9 +152,22 @@ class Pacman:
         """Remember the direction the player wants to go."""
         if direction in WALL_BITS:
             self.queued = direction
+            self.started = True
 
     def update_movement(self, dt: int) -> None:
-        if self.pos is None or self.maze.maze is None:
+        """Keep walking after a single key press.
+
+        * Pac-Man keeps going until he hits a wall, then waits there.
+        * A requested turn is buffered and taken at the first opening.
+        * Reversing is allowed at any time, even between two cells.
+        """
+        self.moving = False
+
+        if (
+            not self.started
+            or self.pos is None
+            or self.maze.maze is None
+        ):
             return
 
         # Reversing is allowed at any time, even between two cells.
@@ -183,6 +203,7 @@ class Pacman:
             step = min(remaining, 1.0 - self.progress)
             self.progress += step
             remaining -= step
+            self.moving = True
 
             if self.progress >= 1.0 - 1e-9:
                 self.pos = self.target
@@ -190,7 +211,7 @@ class Pacman:
                 self.progress = 0.0
 
     def update_animation(self, dt: int) -> None:
-        if not self.is_moving:
+        if not self.moving:
             # Mouth half open while standing still.
             self.frame_index = 1
             self.animation_timer = 0
